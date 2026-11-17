@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.Python
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+.jupyter/
+
+# Dados e artefatos gerados
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+models/
+artifacts/
+*.joblib
+*.pkl
+*.pickle
+
+# Logs e cobertura
+*.log
+.coverage
+htmlcov/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
