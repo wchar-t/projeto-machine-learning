@@ -52,7 +52,7 @@ jupyter lab
 
 ## Organização
 
-- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem.
+- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem. A Etapa 1 está em 01_exploracao.ipynb.
 - `data/raw/`: dados originais locais.
 - `data/processed/`: dados preparados localmente.
 - `RELATORIO.md`: análise completa e resultados finais.

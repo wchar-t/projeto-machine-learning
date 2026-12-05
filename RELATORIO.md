@@ -28,6 +28,8 @@ O estudo comparará o conjunto completo de atributos com subconjuntos reduzidos 
 
 ### 4.1 Estrutura e tipos
 
+Conforme o documento de atributos, as colunas descrevem sinais do endereço/URL, links e formulários, comportamento de HTML/JavaScript, domínio e tráfego, reputação e relatórios estatísticos. A distribuição dos códigos por coluna está registrada em 01_exploracao.ipynb.
+
 O arquivo principal é ARFF e contém 31 colunas no total: 30 atributos e Result. Os atributos são indicadores discretos, com categorias que incluem -1, 0 e 1; o valor 0 é uma categoria válida, não um valor ausente. A variável Result tem duas classes.
 
 ### 4.2 Valores ausentes
