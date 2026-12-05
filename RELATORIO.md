@@ -46,16 +46,16 @@ Há 5.206 repetições adicionais de linhas completas: 5.849 linhas distintas en
 
 ## 5. Preparação dos dados
 
-Descrever e justificar cada decisão sobre valores ausentes, variáveis categóricas, escalonamento e divisão dos dados. Evitar vazamento de informação: etapas que aprendem parâmetros devem ser ajustadas somente nos dados de treino, dentro do fluxo de validação.
+Não houve valores ausentes, portanto não aplicamos imputação. Mantemos os 30 atributos na codificação original -1, 0 e 1; o valor 0 é válido. O alvo é recodificado para y = 1 (phishing) e y = 0 (legítimo), deixando explícita a classe positiva.
 
-A comparação entre todos os atributos e subconjuntos reduzidos deverá manter a seleção de atributos dentro do fluxo de validação. A quantidade de atributos será tratada como medida de simplificação, não como medida direta de custo de coleta.
+O escalonamento será específico por modelo: StandardScaler dentro de pipelines para o modelo linear e outros modelos sensíveis à escala, ajustado somente dentro de cada fold de treino. Árvore de decisão e floresta usarão os valores originais. A seleção de atributos também será feita dentro do fluxo de validação. A quantidade de atributos será tratada como medida de simplificação, não como medida direta de custo de coleta.
 
 ## 6. Metodologia de avaliação
 
-- Estratégia de divisão treino/validação/teste:
-- Validação cruzada:
+- Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.841 registros ficam no treino e 2.214 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos.
+- Validação cruzada: cinco folds de StratifiedGroupKFold somente no treino, mantendo cada combinação de atributos dentro de um único fold.
 - Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
-- Controle para usar o conjunto de teste uma única vez:
+- Controle para usar o conjunto de teste uma única vez: não usar o teste para selecionar atributos, ajustar hiperparâmetros ou escolher modelos; avaliá-lo apenas na etapa final.
 
 ## 7. Modelos e busca de hiperparâmetros
 

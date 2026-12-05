@@ -20,3 +20,10 @@
 - **O que deu errado:** o kernel Jupyter não iniciou no ambiente; a execução por nbclient ficou parada antes das células. Na execução direta, a célula do resumo inicialmente não calculava a tabela de classes; corrigimos isso e executamos as células sem erros, salvando os resultados no notebook.
 - **O que decidimos:** manter os registros repetidos por enquanto, sem presumir que representem o mesmo site, pois a base não fornece identificadores. Nenhum atributo foi removido e nenhum modelo foi treinado nesta etapa.
 - **Por que:** a exploração precisa descrever o conjunto antes da preparação. A seleção de atributos e a análise de seu efeito serão feitas dentro da validação cruzada, para não escolher colunas usando a avaliação final.
+
+## 2026-12-05 20:11 (America/Sao_Paulo) — Preparação dos dados
+
+- **O que tentamos:** criamos 02_preparacao.ipynb para separar atributos e alvo, definir os rótulos da classe positiva e reservar o conjunto de teste.
+- **O que deu errado:** nada falhou na execução. A divisão agrupada resultou em aproximadamente 80% para treino e 20% para teste, mantendo cada combinação idêntica de atributos em apenas um conjunto.
+- **O que decidimos:** não imputar valores ausentes, manter os códigos originais dos 30 atributos, recodificar phishing como 1 e legítimo como 0, e usar uma divisão agrupada e estratificada com cinco folds e seed 42. O escalonamento será usado em pipelines para modelos sensíveis à escala; árvores não serão escalonadas.
+- **Por que:** não há dados ausentes; o código original já representa níveis discretos; e o agrupamento evita que linhas com os mesmos atributos apareçam no treino e no teste. O scaler e a seleção de atributos precisam ser ajustados dentro de cada fold para evitar vazamento.
