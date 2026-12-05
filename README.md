@@ -2,7 +2,11 @@
 
 ## Problema
 
-Este projeto investiga uma tarefa de **classificação** usando o conjunto de dados [Phishing Websites, da UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/327/phishing). A pergunta preditiva, a variável-alvo e a definição operacional de cada classe serão documentadas após a inspeção dos dados.
+Este projeto compara classificadores e subconjuntos de atributos para a detecção de sites de phishing.
+
+**Pergunta central:** Qual combinação de atributos e modelo de classificação oferece o melhor equilíbrio entre detectar sites de phishing e evitar falsos alertas, usando menos atributos que o conjunto completo?
+
+A tarefa preditiva é uma classificação binária de cada observação: prever a coluna Result a partir dos 30 atributos. No arquivo utilizado, Result = -1 indica phishing e Result = 1 indica site legítimo.
 
 ## Grupo
 
@@ -11,7 +15,12 @@ Este projeto investiga uma tarefa de **classificação** usando o conjunto de da
 
 ## Dados
 
-O dataset foi escolhido a partir do enunciado do trabalho. Consulte a página da UCI para obter os dados e registrar aqui o arquivo utilizado, sua versão e eventuais instruções de acesso. Arquivos locais de dados ficam em `data/raw/` e não são versionados por padrão.
+O projeto usa o conjunto [Phishing Websites, da UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/327/phishing), dataset 327, sob licença CC BY 4.0. Os arquivos selecionados estão em data/raw/:
+
+- Training Dataset.arff: 11.055 observações, 30 atributos e a coluna-alvo Result.
+- Phishing Websites Features.docx: descrição dos atributos.
+
+Na base, 4.898 registros têm Result = -1 e 6.157 têm Result = 1. A inspeção inicial não encontrou valores ausentes. O arquivo .old.arff do pacote original não foi incluído na análise porque tem menos observações e uma codificação diferente.
 
 ## Como executar
 
@@ -51,6 +60,8 @@ jupyter lab
 
 ## Plano de análise
 
-O trabalho incluirá exploração dos dados, tratamento justificado de valores ausentes e variáveis, escalonamento quando adequado, pelo menos quatro modelos (linear, árvore de decisão, conjunto e escolha livre), validação cruzada, busca de hiperparâmetros em pelo menos dois modelos e avaliação no conjunto de teste uma única vez. As métricas serão escolhidas após confirmar a distribuição e o significado das classes.
+O plano é comparar o conjunto completo de 30 atributos com subconjuntos reduzidos, junto aos quatro tipos de modelo exigidos: um modelo linear, uma árvore de decisão, um método de conjunto e um modelo de escolha livre. A busca de atributos e os ajustes de hiperparâmetros serão feitos dentro do fluxo de validação, com busca em pelo menos dois modelos.
 
-Os resultados e as instruções finais serão preenchidos conforme a análise for realizada.
+A avaliação dará destaque ao recall de phishing e à taxa de falsos positivos em sites legítimos, além de métricas complementares como precisão e F1. O número de atributos será usado como medida de simplificação; o dataset não informa o custo real de coletar cada atributo. O conjunto de teste será reservado para uma avaliação final.
+
+As decisões de preparação, os resultados e as instruções finais serão documentados conforme o trabalho avançar. A análise se refere a este conjunto de dados e não demonstra, por si só, o desempenho de um detector em sites atuais.

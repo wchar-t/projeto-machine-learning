@@ -1,8 +1,15 @@
 # Diário de trabalho
 
-## 2026-11-16 — Estrutura inicial do repositório
+## 2026-11-16 (horário não registrado) — Estrutura inicial do repositório
 
 - **O que tentamos:** organizamos a estrutura inicial a partir dos requisitos do enunciado; ainda não houve exploração nem treinamento de modelos.
 - **O que deu errado:** nada foi executado nesta sessão que permita registrar falhas experimentais.
 - **O que decidimos:** usar o dataset UCI Phishing indicado no enunciado e preparar o projeto para uma tarefa de classificação. A pergunta exata e a variável-alvo serão confirmadas inspecionando os dados.
 - **Por que:** o enunciado identifica esse dataset, e exige que a definição preditiva e as decisões de preparação sejam sustentadas pela análise.
+
+## 2026-12-05 12:39 (America/Sao_Paulo) — Pergunta preditiva e inspeção inicial do dataset
+
+- **O que tentamos:** lemos o enunciado e os documentos iniciais do repositório; inspecionamos o pacote UCI e a base Training Dataset.arff. A base tem 11.055 observações, 30 atributos e a coluna-alvo Result. Encontramos 4.898 rótulos -1 (phishing), 6.157 rótulos 1 (legítimo) e nenhum marcador de valor ausente. Também verificamos repetições de linhas e associações univariadas preliminares entre atributos e alvo.
+- **O que deu errado:** a primeira tentativa de ler o documento de atributos como XML direto falhou porque DOCX é um arquivo compactado; a leitura foi refeita a partir do XML interno. Ainda não houve treinamento nem avaliação de modelos.
+- **O que decidimos:** usar Training Dataset.arff como base principal e manter junto o documento Phishing Websites Features.docx. O arquivo .old.arff ficará fora da análise por ter 2.456 observações e codificação diferente. A pergunta central será: “Qual combinação de atributos e modelo de classificação oferece o melhor equilíbrio entre detectar sites de phishing e evitar falsos alertas, usando menos atributos que o conjunto completo?”. A tarefa preditiva subjacente é classificar cada registro como phishing ou legítimo. O benchmark comparará o conjunto completo com subconjuntos reduzidos; recall de phishing, falsos positivos e quantidade de atributos orientarão a comparação.
+- **Por que:** detecção de phishing é um problema real, e reduzir indicadores pode simplificar um classificador; porém, a base não mede custo de coleta, então número de atributos será tratado apenas como medida de simplificação. A inspeção de associações foi preliminar e feita sobre a base completa; ela não será usada para escolher atributos. Qualquer seleção formal deverá ocorrer dentro da validação cruzada, e o teste será reservado para a avaliação final.

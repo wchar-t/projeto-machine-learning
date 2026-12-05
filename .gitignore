@@ -20,6 +20,8 @@ env/
 # Dados e artefatos gerados
 data/raw/*
 !data/raw/README.md
+!data/raw/Training Dataset.arff
+!data/raw/Phishing Websites Features.docx
 data/processed/*
 !data/processed/README.md
 models/

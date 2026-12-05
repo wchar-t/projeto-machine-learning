@@ -8,35 +8,51 @@
 
 ## 2. Problema e pergunta preditiva
 
-<!-- Definir a pergunta, a unidade de observação e a variável-alvo. -->
+**Pergunta central:** Qual combinação de atributos e modelo de classificação oferece o melhor equilíbrio entre detectar sites de phishing e evitar falsos alertas, usando menos atributos que o conjunto completo?
+
+**Tarefa preditiva:** classificação binária por observação. A unidade é um registro de site descrito por atributos já extraídos; a previsão usa os 30 atributos do conjunto e tem como alvo a coluna Result. No arquivo principal, Result = -1 significa phishing e Result = 1 significa site legítimo.
+
+O estudo comparará o conjunto completo de atributos com subconjuntos reduzidos e observará o efeito sobre a detecção de phishing, os falsos positivos e a quantidade de atributos mantidos.
 
 ## 3. Conjunto de dados
 
 - **Fonte:** [UCI Machine Learning Repository — Phishing Websites](https://archive.ics.uci.edu/dataset/327/phishing)
-- **Arquivo/versão utilizada:** a preencher
-- **Número de linhas e atributos após leitura:** a preencher
-- **Descrição da variável-alvo e das classes:** a preencher
-- **Licença e condições de uso:** verificar e registrar
+- **Arquivo/versão utilizada:** Training Dataset.arff, incluído em data/raw/, e o documento Phishing Websites Features.docx para descrição dos atributos.
+- **Número de linhas e atributos após leitura:** 11.055 observações, 30 atributos de entrada e 1 variável-alvo.
+- **Descrição da variável-alvo e das classes:** Result = -1 para phishing (4.898 observações; 44,3%) e Result = 1 para site legítimo (6.157; 55,7%).
+- **Valores ausentes:** nenhum marcador de ausência encontrado na leitura inicial.
+- **Licença e condições de uso:** CC BY 4.0; atribuir a UCI e aos autores do conjunto. DOI: 10.24432/C51W2X.
+- **Arquivo não utilizado:** .old.arff, com 2.456 observações e codificação diferente.
 
 ## 4. Exploração dos dados
 
 ### 4.1 Estrutura e tipos
 
+O arquivo principal é ARFF e contém 31 colunas no total: 30 atributos e Result. Os atributos são indicadores discretos, com categorias que incluem -1, 0 e 1; o valor 0 é uma categoria válida, não um valor ausente. A variável Result tem duas classes.
+
 ### 4.2 Valores ausentes
+
+A leitura inicial não encontrou marcadores de ausência no arquivo principal. Essa verificação será reproduzida no notebook de exploração.
 
 ### 4.3 Distribuições e relações relevantes
 
+A classe phishing corresponde a 44,3% dos registros; a classe legítima, a 55,7%. Uma triagem univariada preliminar apontou maior associação individual de SSLfinal_State e URL_of_Anchor com Result, seguidas por Prefix_Suffix, web_traffic e having_Sub_Domain. Essa triagem foi feita sobre a base completa e é apenas descritiva; não será usada para pré-selecionar atributos. A seleção será avaliada dentro da validação cruzada para evitar vazamento.
+
 ### 4.4 Inconsistências e observações inesperadas
+
+Há 5.206 repetições adicionais de linhas completas: 5.849 linhas distintas entre as 11.055 observações. Existem 5.785 combinações distintas dos 30 atributos; 64 delas aparecem com os dois valores de Result, em 357 registros. Como não há identificador de site, não é possível concluir que linhas repetidas representem o mesmo site. Esse padrão será considerado ao planejar a divisão e interpretar as métricas.
 
 ## 5. Preparação dos dados
 
 Descrever e justificar cada decisão sobre valores ausentes, variáveis categóricas, escalonamento e divisão dos dados. Evitar vazamento de informação: etapas que aprendem parâmetros devem ser ajustadas somente nos dados de treino, dentro do fluxo de validação.
 
+A comparação entre todos os atributos e subconjuntos reduzidos deverá manter a seleção de atributos dentro do fluxo de validação. A quantidade de atributos será tratada como medida de simplificação, não como medida direta de custo de coleta.
+
 ## 6. Metodologia de avaliação
 
 - Estratégia de divisão treino/validação/teste:
 - Validação cruzada:
-- Métricas e justificativa:
+- Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
 - Controle para usar o conjunto de teste uma única vez:
 
 ## 7. Modelos e busca de hiperparâmetros
