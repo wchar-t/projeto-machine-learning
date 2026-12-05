@@ -52,7 +52,7 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 
 ## 6. Metodologia de avaliação
 
-- Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.841 registros ficam no treino e 2.214 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos.
+- Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.843 registros ficam no treino e 2.212 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos. (A saída salva da Etapa 2 registrava 8.841/2.214; a diferença de dois registros é atribuída à versão do scikit-learn.)
 - Validação cruzada: cinco folds de StratifiedGroupKFold somente no treino, mantendo cada combinação de atributos dentro de um único fold.
 - Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
 - Controle para usar o conjunto de teste uma única vez: não usar o teste para selecionar atributos, ajustar hiperparâmetros ou escolher modelos; avaliá-lo apenas na etapa final.
@@ -61,16 +61,31 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 
 | Categoria obrigatória | Modelo escolhido | Espaço de busca / configuração |
 |---|---|---|
-| Linear | A definir | A definir |
+| Linear | Regressão logística | `C` em {0,01; 0,1; 1; 10}; `class_weight` em {None, balanced}; StandardScaler no Pipeline; seleção pelo F1 da classe phishing |
 | Árvore de decisão | A definir | A definir |
 | Conjunto (floresta ou boosting) | A definir | A definir |
 | Escolha livre | A definir | A definir |
 
-Registrar a busca de hiperparâmetros em pelo menos dois modelos e o critério usado para selecionar as configurações.
+A busca do modelo linear está registrada em `03_1_modelo_linear.ipynb`; o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca dos demais modelos será registrada nas próximas etapas.
 
 ## 8. Resultados
 
-<!-- Inserir resultados de validação e, ao final, a avaliação única no teste. -->
+### 8.1 Modelo linear (regressão logística)
+
+Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.843 observações) e os 30 atributos. A busca variou `C` em {0,01; 0,1; 1; 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 da classe phishing foi `C=0,01` com `class_weight=balanced`.
+
+| Métrica | Média | Desvio-padrão |
+|---|---|---|
+| Recall (phishing) | 0,912 | 0,010 |
+| Taxa de falsos positivos | 0,060 | 0,010 |
+| Precisão (phishing) | 0,924 | 0,012 |
+| F1 (phishing) | 0,918 | 0,009 |
+| ROC AUC | 0,977 | 0,004 |
+| Acurácia | 0,928 | 0,008 |
+
+A configuração padrão (`C=1`, sem balanceamento) teve desempenho próximo: recall 0,904, taxa de falsos positivos 0,054 e F1 0,917. A busca, portanto, não trouxe ganho expressivo; o modelo linear já separa bem as classes com os 30 atributos. Os maiores coeficientes absolutos foram de `URL_of_Anchor` e `SSLfinal_State`, os mesmos atributos que já apareciam com maior associação na exploração; isso é uma indicação inicial, não uma seleção definitiva. O conjunto de teste não foi usado.
+
+<!-- Inserir, ao final, a avaliação única no teste e os resultados dos demais modelos. -->
 
 ## 9. Discussão e limitações
 
