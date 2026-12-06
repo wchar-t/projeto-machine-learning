@@ -62,11 +62,11 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 | Categoria obrigatória | Modelo escolhido | Espaço de busca / configuração |
 |---|---|---|
 | Linear | Regressão logística | `C` em {0,01; 0,1; 1; 10}; `class_weight` em {None, balanced}; StandardScaler no Pipeline; seleção pelo F1 da classe phishing |
-| Árvore de decisão | A definir | A definir |
+| Árvore de decisão | Árvore de decisão (`DecisionTreeClassifier`) | `max_depth` em {3, 5, 7, 10, None}; `min_samples_leaf` em {1, 5, 10}; `class_weight` em {None, balanced}; sem escalonamento; seleção pelo F1 da classe phishing |
 | Conjunto (floresta ou boosting) | A definir | A definir |
 | Escolha livre | A definir | A definir |
 
-A busca do modelo linear está registrada em `03_1_modelo_linear.ipynb`; o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca dos demais modelos será registrada nas próximas etapas.
+A busca do modelo linear está registrada em `03_1_modelo_linear.ipynb` e a da árvore em `03_2_modelo_arvore.ipynb`; em ambos o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca dos demais modelos será registrada nas próximas etapas.
 
 ## 8. Resultados
 
@@ -84,6 +84,21 @@ Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino
 | Acurácia | 0,928 | 0,008 |
 
 A configuração padrão (`C=1`, sem balanceamento) teve desempenho próximo: recall 0,904, taxa de falsos positivos 0,054 e F1 0,917. A busca, portanto, não trouxe ganho expressivo; o modelo linear já separa bem as classes com os 30 atributos. Os maiores coeficientes absolutos foram de `URL_of_Anchor` e `SSLfinal_State`, os mesmos atributos que já apareciam com maior associação na exploração; isso é uma indicação inicial, não uma seleção definitiva. O conjunto de teste não foi usado.
+
+### 8.2 Árvore de decisão
+
+Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.843 observações) e os 30 atributos, sem escalonamento. A busca variou `max_depth` em {3, 5, 7, 10, None}, `min_samples_leaf` em {1, 5, 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 foi `max_depth=10`, `min_samples_leaf=1` e `class_weight=None`.
+
+| Métrica | Média | Desvio-padrão |
+|---|---|---|
+| Recall (phishing) | 0,931 | 0,017 |
+| Taxa de falsos positivos | 0,067 | 0,014 |
+| Precisão (phishing) | 0,918 | 0,015 |
+| F1 (phishing) | 0,924 | 0,011 |
+| ROC AUC | 0,963 | 0,007 |
+| Acurácia | 0,932 | 0,009 |
+
+Três configurações empataram em F1 0,924; a busca escolheu a primeira, mas a alternativa com `max_depth=None` e `min_samples_leaf=10` teve FPR menor (0,053) e ROC AUC maior (0,973), com recall um pouco menor (0,916). A árvore padrão, sem limite de profundidade, teve recall 0,928, taxa de falsos positivos 0,079 e F1 0,916; limitar a profundidade reduziu os falsos positivos e melhorou o F1. Em comparação com o modelo linear, a árvore teve recall e F1 um pouco maiores (0,931 e 0,924 contra 0,912 e 0,918), mas taxa de falsos positivos maior (0,067 contra 0,060) e ROC AUC menor (0,963 contra 0,977). As maiores importâncias foram de `SSLfinal_State` (0,678) e `URL_of_Anchor` (0,114). O conjunto de teste não foi usado.
 
 <!-- Inserir, ao final, a avaliação única no teste e os resultados dos demais modelos. -->
 
