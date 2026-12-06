@@ -48,3 +48,10 @@
 - **O que deu errado:** a execução via Jupyter não retornou; reexecutamos as células diretamente, em sequência e com um worker, salvando as novas saídas nos notebooks.
 - **O que decidimos:** atualizar o relatório com os resultados recalculados e manter o teste sem uso. Com a versão fixada, a configuração escolhida para a árvore mudou para `max_depth=None`, `min_samples_leaf=1` e `class_weight=balanced`.
 - **Por que:** usar a mesma versão nas etapas torna a divisão reproduzível e elimina a diferença anterior de dois registros entre preparação e modelagem.
+
+## 2026-12-06 15:33 (America/Sao_Paulo) — Etapa 3.3: floresta aleatória
+
+- **O que tentamos:** criamos `03_3_modelo_conjunto.ipynb` com uma floresta aleatória. Avaliamos a configuração padrão e uma grade pequena de número de árvores, profundidade e balanceamento, usando validação cruzada agrupada de cinco folds somente no treino.
+- **O que deu errado:** nada falhou; a busca levou alguns minutos porque treinou várias florestas nos folds. O conjunto de teste permaneceu reservado.
+- **O que decidimos:** manter a melhor configuração por F1 (`n_estimators=200`, `max_depth=None`, `class_weight=balanced`) como referência do método de conjunto. O melhor F1 médio foi 0,947, com recall 0,941 e taxa de falsos positivos 0,038.
+- **Por que:** a floresta é o método de conjunto exigido pelo trabalho e permite comparar várias árvores com os modelos linear e de árvore já avaliados. A comparação final ainda depende do modelo de escolha livre e da análise com menos atributos.

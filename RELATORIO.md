@@ -63,10 +63,10 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 |---|---|---|
 | Linear | Regressão logística | `C` em {0,01; 0,1; 1; 10}; `class_weight` em {None, balanced}; StandardScaler no Pipeline; seleção pelo F1 da classe phishing |
 | Árvore de decisão | Árvore de decisão (`DecisionTreeClassifier`) | `max_depth` em {3, 5, 7, 10, None}; `min_samples_leaf` em {1, 5, 10}; `class_weight` em {None, balanced}; sem escalonamento; seleção pelo F1 da classe phishing |
-| Conjunto (floresta ou boosting) | A definir | A definir |
+| Conjunto (floresta ou boosting) | Floresta aleatória (`RandomForestClassifier`) | `n_estimators` em {100, 200}; `max_depth` em {None, 10}; `class_weight` em {None, balanced}; sem escalonamento; seleção pelo F1 da classe phishing |
 | Escolha livre | A definir | A definir |
 
-A busca do modelo linear está registrada em `03_1_modelo_linear.ipynb` e a da árvore em `03_2_modelo_arvore.ipynb`; em ambos o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca dos demais modelos será registrada nas próximas etapas.
+A busca dos modelos linear, árvore e floresta está registrada em `03_1_modelo_linear.ipynb`, `03_2_modelo_arvore.ipynb` e `03_3_modelo_conjunto.ipynb`. Nos três casos, o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca do modelo de escolha livre será registrada na próxima etapa.
 
 ## 8. Resultados
 
@@ -100,6 +100,21 @@ Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino
 
 O melhor ajuste foi uma árvore sem limite de profundidade e com balanceamento das classes. A árvore padrão, também sem limite de profundidade, mas sem balanceamento, teve recall 0,930, taxa de falsos positivos 0,069 e F1 0,922. Em comparação com o modelo linear, a árvore teve recall e F1 maiores (0,931 e 0,927 contra 0,914 e 0,917), taxa de falsos positivos ligeiramente menor (0,063 contra 0,065) e ROC AUC menor (0,940 contra 0,978). As maiores importâncias foram de `SSLfinal_State` (0,624) e `URL_of_Anchor` (0,108). O conjunto de teste não foi usado.
 
+### 8.3 Floresta aleatória
+
+Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.841 observações) e os 30 atributos, sem escalonamento. A busca variou `n_estimators` em {100, 200}, `max_depth` em {None, 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 foi `n_estimators=200`, `max_depth=None` e `class_weight=balanced`.
+
+| Métrica | Média | Desvio-padrão |
+|---|---|---|
+| Recall (phishing) | 0,941 | 0,012 |
+| Taxa de falsos positivos | 0,038 | 0,011 |
+| Precisão (phishing) | 0,953 | 0,010 |
+| F1 (phishing) | 0,947 | 0,005 |
+| ROC AUC | 0,992 | 0,001 |
+| Acurácia | 0,953 | 0,004 |
+
+A configuração padrão (100 árvores, sem limite de profundidade e sem balanceamento) teve recall 0,940, taxa de falsos positivos 0,040 e F1 0,945. A busca trouxe uma melhora pequena nessas métricas. As maiores importâncias foram de `SSLfinal_State` (0,325) e `URL_of_Anchor` (0,227). A floresta apresenta os melhores resultados de validação cruzada entre os três modelos até agora, mas a comparação ainda usa os 30 atributos e não inclui o modelo de escolha livre. O conjunto de teste não foi usado.
+
 <!-- Inserir, ao final, a avaliação única no teste e os resultados dos demais modelos. -->
 
 ## 9. Discussão e limitações
@@ -108,7 +123,7 @@ O melhor ajuste foi uma árvore sem limite de profundidade e com balanceamento d
 
 ## 11. Reprodutibilidade
 
-- `scikit-learn==1.7.2` está fixado em `requirements.txt` e foi usado nos dois notebooks de modelo.
+- `scikit-learn==1.7.2` está fixado em `requirements.txt` e foi usado nos três notebooks de modelo concluídos.
 
 ## Referências
 
