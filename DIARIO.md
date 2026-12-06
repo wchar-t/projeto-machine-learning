@@ -41,3 +41,10 @@
 - **O que deu errado:** a árvore padrão, sem limite de profundidade, teve taxa de falsos positivos de 0,079 e ROC AUC de 0,931, pior que o modelo linear nesses dois aspectos. Mesmo após a busca, o melhor ajuste (`max_depth=10`, `min_samples_leaf=1`) elevou o F1 para 0,924 e reduziu os falsos positivos para 0,067, mas o ROC AUC ficou em 0,963, ainda abaixo do linear (0,977). A execução não teve erro; a limitação é de desempenho. Além disso, três configurações empataram em F1 0,924, então a escolha da melhor dependeu do desempate da busca; a alternativa com `max_depth=None` e `min_samples_leaf=10` tinha FPR menor (0,053), mas recall também menor (0,916).
 - **O que decidimos:** manter a árvore de profundidade 10 como referência da categoria, sem usar o teste. Registramos os resultados no `RELATORIO.md` e atualizamos o `README.md`. A busca de hiperparâmetros agora está feita em dois modelos, como o enunciado pede.
 - **Por que:** a árvore captura relações não lineares e serve de contraponto ao modelo linear; comparar recall, falsos positivos e ROC AUC mostra o trade-off entre os dois. O próximo passo é o método de conjunto, que pode reduzir a variância da árvore.
+
+## 2026-12-06 14:01 (America/Sao_Paulo) — Reexecução dos modelos com versão fixada
+
+- **O que tentamos:** fixamos `scikit-learn==1.7.2` em `requirements.txt` e reexecutamos os notebooks linear e de árvore com essa versão. As saídas registram a versão usada, e ambos passaram a usar 8.841 registros no treino, mantendo 2.214 para o teste reservado.
+- **O que deu errado:** a execução via Jupyter não retornou; reexecutamos as células diretamente, em sequência e com um worker, salvando as novas saídas nos notebooks.
+- **O que decidimos:** atualizar o relatório com os resultados recalculados e manter o teste sem uso. Com a versão fixada, a configuração escolhida para a árvore mudou para `max_depth=None`, `min_samples_leaf=1` e `class_weight=balanced`.
+- **Por que:** usar a mesma versão nas etapas torna a divisão reproduzível e elimina a diferença anterior de dois registros entre preparação e modelagem.

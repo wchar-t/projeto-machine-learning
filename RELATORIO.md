@@ -52,7 +52,7 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 
 ## 6. Metodologia de avaliação
 
-- Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.843 registros ficam no treino e 2.212 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos. (A saída salva da Etapa 2 registrava 8.841/2.214; a diferença de dois registros é atribuída à versão do scikit-learn.)
+- Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.841 registros ficam no treino e 2.214 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos.
 - Validação cruzada: cinco folds de StratifiedGroupKFold somente no treino, mantendo cada combinação de atributos dentro de um único fold.
 - Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
 - Controle para usar o conjunto de teste uma única vez: não usar o teste para selecionar atributos, ajustar hiperparâmetros ou escolher modelos; avaliá-lo apenas na etapa final.
@@ -76,29 +76,29 @@ Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino
 
 | Métrica | Média | Desvio-padrão |
 |---|---|---|
-| Recall (phishing) | 0,912 | 0,010 |
-| Taxa de falsos positivos | 0,060 | 0,010 |
-| Precisão (phishing) | 0,924 | 0,012 |
-| F1 (phishing) | 0,918 | 0,009 |
-| ROC AUC | 0,977 | 0,004 |
-| Acurácia | 0,928 | 0,008 |
+| Recall (phishing) | 0,914 | 0,006 |
+| Taxa de falsos positivos | 0,065 | 0,016 |
+| Precisão (phishing) | 0,920 | 0,019 |
+| F1 (phishing) | 0,917 | 0,011 |
+| ROC AUC | 0,978 | 0,003 |
+| Acurácia | 0,926 | 0,011 |
 
-A configuração padrão (`C=1`, sem balanceamento) teve desempenho próximo: recall 0,904, taxa de falsos positivos 0,054 e F1 0,917. A busca, portanto, não trouxe ganho expressivo; o modelo linear já separa bem as classes com os 30 atributos. Os maiores coeficientes absolutos foram de `URL_of_Anchor` e `SSLfinal_State`, os mesmos atributos que já apareciam com maior associação na exploração; isso é uma indicação inicial, não uma seleção definitiva. O conjunto de teste não foi usado.
+A configuração padrão (`C=1`, sem balanceamento) teve recall 0,903, taxa de falsos positivos 0,058 e F1 0,915. A busca trouxe uma diferença pequena no F1 e elevou um pouco a taxa de falsos positivos. O modelo linear já separa bem as classes com os 30 atributos. Os maiores coeficientes absolutos foram de `URL_of_Anchor` e `SSLfinal_State`, os mesmos atributos que já apareciam com maior associação na exploração; isso é uma indicação inicial, não uma seleção definitiva. O conjunto de teste não foi usado.
 
 ### 8.2 Árvore de decisão
 
-Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.843 observações) e os 30 atributos, sem escalonamento. A busca variou `max_depth` em {3, 5, 7, 10, None}, `min_samples_leaf` em {1, 5, 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 foi `max_depth=10`, `min_samples_leaf=1` e `class_weight=None`.
+Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.841 observações) e os 30 atributos, sem escalonamento. A busca variou `max_depth` em {3, 5, 7, 10, None}, `min_samples_leaf` em {1, 5, 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 foi `max_depth=None`, `min_samples_leaf=1` e `class_weight=balanced`.
 
 | Métrica | Média | Desvio-padrão |
 |---|---|---|
 | Recall (phishing) | 0,931 | 0,017 |
-| Taxa de falsos positivos | 0,067 | 0,014 |
-| Precisão (phishing) | 0,918 | 0,015 |
-| F1 (phishing) | 0,924 | 0,011 |
-| ROC AUC | 0,963 | 0,007 |
-| Acurácia | 0,932 | 0,009 |
+| Taxa de falsos positivos | 0,063 | 0,019 |
+| Precisão (phishing) | 0,923 | 0,017 |
+| F1 (phishing) | 0,927 | 0,008 |
+| ROC AUC | 0,940 | 0,007 |
+| Acurácia | 0,935 | 0,007 |
 
-Três configurações empataram em F1 0,924; a busca escolheu a primeira, mas a alternativa com `max_depth=None` e `min_samples_leaf=10` teve FPR menor (0,053) e ROC AUC maior (0,973), com recall um pouco menor (0,916). A árvore padrão, sem limite de profundidade, teve recall 0,928, taxa de falsos positivos 0,079 e F1 0,916; limitar a profundidade reduziu os falsos positivos e melhorou o F1. Em comparação com o modelo linear, a árvore teve recall e F1 um pouco maiores (0,931 e 0,924 contra 0,912 e 0,918), mas taxa de falsos positivos maior (0,067 contra 0,060) e ROC AUC menor (0,963 contra 0,977). As maiores importâncias foram de `SSLfinal_State` (0,678) e `URL_of_Anchor` (0,114). O conjunto de teste não foi usado.
+O melhor ajuste foi uma árvore sem limite de profundidade e com balanceamento das classes. A árvore padrão, também sem limite de profundidade, mas sem balanceamento, teve recall 0,930, taxa de falsos positivos 0,069 e F1 0,922. Em comparação com o modelo linear, a árvore teve recall e F1 maiores (0,931 e 0,927 contra 0,914 e 0,917), taxa de falsos positivos ligeiramente menor (0,063 contra 0,065) e ROC AUC menor (0,940 contra 0,978). As maiores importâncias foram de `SSLfinal_State` (0,624) e `URL_of_Anchor` (0,108). O conjunto de teste não foi usado.
 
 <!-- Inserir, ao final, a avaliação única no teste e os resultados dos demais modelos. -->
 
@@ -108,7 +108,7 @@ Três configurações empataram em F1 0,924; a busca escolheu a primeira, mas a 
 
 ## 11. Reprodutibilidade
 
-<!-- Versões de bibliotecas, instruções e ordem dos notebooks. -->
+- `scikit-learn==1.7.2` está fixado em `requirements.txt` e foi usado nos dois notebooks de modelo.
 
 ## Referências
 
