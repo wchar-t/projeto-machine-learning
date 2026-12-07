@@ -76,3 +76,17 @@
 - **O que deu errado:** nada falhou. O maior F1 ficou com os 30 atributos; o subconjunto de 20 teve F1 0,941 e taxa de falsos positivos 0,045.
 - **O que decidimos:** recomendar 20 atributos como compromisso: 33% menos atributos, com pequena redução no recall e F1. Registramos os nomes selecionados e os resultados em `05_otimizacao_atributos.ipynb` e `RELATORIO.md`. O teste permaneceu fechado nesta etapa.
 - **Por que:** o projeto busca simplificar o conjunto sem perder muito desempenho. A validação cruzada mostrou que 20 atributos preservam métricas próximas às dos 30; os subconjuntos menores aumentaram mais os falsos positivos.
+
+## 2026-12-06 23:24 (America/Sao_Paulo) — Correção do relatório
+
+- **O que tentamos:** conferimos a quantidade de observações de treino registrada na seção 8.1 do relatório.
+- **O que deu errado:** o texto dizia 8.843, divergindo da divisão usada nos notebooks.
+- **O que decidimos:** corrigir o valor para 8.841; nenhuma análise ou resultado foi alterado.
+- **Por que:** 8.841 é a quantidade da divisão reproduzida com `scikit-learn==1.7.2`.
+
+## 2026-12-06 23:45 (America/Sao_Paulo) — Teste do modelo reduzido
+
+- **O que tentamos:** avaliamos uma vez a floresta fixa de 20 atributos no mesmo conjunto de teste usado para a floresta de 30 atributos. O modelo de 20 teve F1 0,946, acurácia 0,953, recall 0,955 e taxa de falsos positivos 0,050.
+- **O que deu errado:** nada falhou. O modelo de 20 detectou dois phishing a mais e gerou três falsos positivos a mais que o de 30.
+- **O que decidimos:** registrar a comparação pareada em `06_avaliacao_reduzido_teste.ipynb` e `RELATORIO.md`. Os parâmetros e atributos estavam fixados antes do teste; não faremos novos ajustes com esses resultados.
+- **Por que:** os dois modelos usam os mesmos casos de teste, o que permite comparar diretamente o desempenho com 33% menos atributos.

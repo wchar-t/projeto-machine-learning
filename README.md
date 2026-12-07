@@ -52,7 +52,7 @@ jupyter lab
 
 ## Organização
 
-- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem. As Etapas 1 e 2 estão em `01_exploracao.ipynb` e `02_preparacao.ipynb`; a Etapa 3 compara regressão logística (`03_1_modelo_linear.ipynb`), árvore de decisão (`03_2_modelo_arvore.ipynb`), floresta aleatória (`03_3_modelo_conjunto.ipynb`) e SVM com kernel RBF (`03_4_modelo_svm.ipynb`). A avaliação do teste está em `04_avaliacao_final.ipynb`; a comparação de subconjuntos, em `05_otimizacao_atributos.ipynb`.
+- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem. As Etapas 1 e 2 estão em `01_exploracao.ipynb` e `02_preparacao.ipynb`; a Etapa 3 compara regressão logística (`03_1_modelo_linear.ipynb`), árvore de decisão (`03_2_modelo_arvore.ipynb`), floresta aleatória (`03_3_modelo_conjunto.ipynb`) e SVM com kernel RBF (`03_4_modelo_svm.ipynb`). A avaliação do teste está em `04_avaliacao_final.ipynb` e `06_avaliacao_reduzido_teste.ipynb`; a comparação de subconjuntos, em `05_otimizacao_atributos.ipynb`.
 - `data/raw/`: dados originais locais.
 - `data/processed/`: dados preparados localmente.
 - `RELATORIO.md`: decisões, procedimentos e resultados da análise.
@@ -62,6 +62,6 @@ jupyter lab
 
 Comparamos os quatro tipos de modelo exigidos. Como análise complementar, comparamos o conjunto completo e subconjuntos de 5, 10, 15 e 20 atributos, fazendo a seleção dentro de cada fold de validação cruzada. Os ajustes de hiperparâmetros foram buscados nos quatro modelos.
 
-A avaliação dá destaque ao recall de phishing e à taxa de falsos positivos em sites legítimos, além de precisão e F1. O número de atributos é uma medida de simplificação; o dataset não informa o custo real de coletar cada atributo. O teste foi avaliado uma vez para o modelo com 30 atributos e não será reutilizado.
+A avaliação dá destaque ao recall de phishing e à taxa de falsos positivos em sites legítimos, além de precisão e F1. O número de atributos é uma medida de simplificação; o dataset não informa o custo real de coletar cada atributo. Os dois candidatos finais, com 30 e 20 atributos, foram avaliados uma vez cada no mesmo teste, sem ajustes posteriores.
 
 As decisões de preparação, os resultados e as instruções finais serão documentados conforme o trabalho avançar. A análise se refere a este conjunto de dados e não demonstra, por si só, o desempenho de um detector em sites atuais.

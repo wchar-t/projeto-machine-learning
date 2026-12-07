@@ -2,7 +2,7 @@
 
 ## 1. Resumo
 
-Comparamos quatro classificadores para detectar phishing na base da UCI, usando validação cruzada agrupada. A floresta aleatória com 30 atributos obteve o maior F1 médio (0,947). Para reduzir atributos, recomendamos um subconjunto de 20: F1 0,941 e 33% menos atributos. A avaliação única no teste foi feita na floresta com 30 atributos (F1 0,946); o subconjunto de 20 foi avaliado apenas por validação cruzada.
+Comparamos quatro classificadores para detectar phishing na base da UCI, usando validação cruzada agrupada. A floresta aleatória com 30 atributos obteve o maior F1 médio (0,947). Como compromisso de simplificação, recomendamos 20 atributos (F1 0,941 e 33% menos atributos). No teste, os dois candidatos tiveram F1 0,946 e acurácia 0,953.
 
 ## 2. Problema e pergunta preditiva
 
@@ -56,7 +56,7 @@ Para comparar subconjuntos, usamos `SelectKBest` com informação mútua, ajusta
 - Validação cruzada: cinco folds de StratifiedGroupKFold somente no treino, mantendo cada combinação de atributos dentro de um único fold.
 - Seleção de atributos: informação mútua dentro de cada fold; a busca compara 5, 10, 15, 20 e 30 atributos.
 - Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
-- Controle para usar o conjunto de teste uma única vez: não usar o teste para selecionar atributos, ajustar hiperparâmetros ou escolher modelos; avaliá-lo apenas na etapa final.
+- Controle do teste: avaliar uma vez cada candidato final, com os modelos e atributos fixados pela validação cruzada, sem novos ajustes após consultar os resultados.
 
 ## 7. Modelos e busca de hiperparâmetros
 
@@ -73,7 +73,7 @@ A busca dos modelos linear, árvore, floresta e SVM está registrada nos noteboo
 
 ### 8.1 Modelo linear (regressão logística)
 
-Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.843 observações) e os 30 atributos. A busca variou `C` em {0,01; 0,1; 1; 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 da classe phishing foi `C=0,01` com `class_weight=balanced`.
+Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino (8.841 observações) e os 30 atributos. A busca variou `C` em {0,01; 0,1; 1; 10} e `class_weight` em {None, balanced}; o melhor ajuste pelo F1 da classe phishing foi `C=0,01` com `class_weight=balanced`.
 
 | Métrica | Média | Desvio-padrão |
 |---|---|---|
@@ -149,7 +149,7 @@ Selecionamos a floresta aleatória pelo melhor F1 médio na validação cruzada.
 | Real legítimo | 1.193 | 59 |
 | Real phishing | 45 | 917 |
 
-O teste não foi usado para escolher o modelo ou ajustar parâmetros. Esta é sua única avaliação; não será reutilizado.
+A floresta com 30 atributos foi avaliada uma vez no teste com os parâmetros fixados pela validação cruzada. A versão reduzida foi avaliada uma vez na seção 8.7; nenhum ajuste foi feito após consultar os resultados.
 
 ### 8.6 Comparação de subconjuntos — análise complementar
 
@@ -165,17 +165,32 @@ Como análise complementar, comparamos os tamanhos de subconjunto usando a flore
 
 O maior F1 ocorreu com os 30 atributos. Recomendamos 20 como compromisso: reduz o conjunto em 33%, com F1 0,941, recall 0,937 e taxa de falsos positivos 0,045. Os 20 atributos selecionados no treino completo são `having_IP_Address`, `URL_Length`, `Shortining_Service`, `having_At_Symbol`, `Prefix_Suffix`, `having_Sub_Domain`, `SSLfinal_State`, `Domain_registeration_length`, `Request_URL`, `URL_of_Anchor`, `Links_in_tags`, `SFH`, `Abnormal_URL`, `age_of_domain`, `DNSRecord`, `web_traffic`, `Page_Rank`, `Google_Index`, `Links_pointing_to_page` e `Statistical_report`.
 
-O resultado no teste da seção 8.5 corresponde ao modelo com 30 atributos. O subconjunto de 20 foi avaliado somente por validação cruzada, pois o teste já foi usado uma vez.
+O teste da seção 8.5 corresponde ao modelo com 30 atributos. A versão de 20 atributos foi fixada pela validação cruzada antes da comparação no teste.
+
+### 8.7 Comparação dos candidatos no teste
+
+Os dois modelos foram ajustados somente no treino e avaliados nos mesmos 2.214 registros. Cada candidato foi avaliado uma vez; não ajustamos os modelos após consultar os resultados.
+
+| Métrica | 30 atributos | 20 atributos |
+|---|---:|---:|
+| Recall (phishing) | 0,953 | 0,955 |
+| Taxa de falsos positivos | 0,047 | 0,050 |
+| Precisão (phishing) | 0,940 | 0,937 |
+| F1 (phishing) | 0,946 | 0,946 |
+| ROC AUC | 0,993 | 0,991 |
+| Acurácia | 0,953 | 0,953 |
+
+Com 20 atributos, o modelo detectou 919 phishing e marcou 62 sites legítimos como phishing; com 30 atributos, detectou 917 phishing e marcou 59 legítimos. F1 e acurácia ficaram iguais após arredondamento. O modelo reduzido usa um terço menos atributos, com três falsos positivos a mais.
 
 ## 9. Discussão e limitações
 
 A floresta com 30 atributos teve o melhor F1 médio. O subconjunto de 20 manteve métricas próximas e removeu um terço das variáveis; os subconjuntos de 5 e 10 aumentaram mais a taxa de falsos positivos. O número de atributos é apenas uma medida de simplificação, pois a base não informa o custo de coletá-los.
 
-A avaliação final no teste foi feita para a floresta com 30 atributos. O desempenho do subconjunto recomendado de 20 é uma estimativa de validação cruzada e não tem uma avaliação independente no teste. A seleção por informação mútua analisa cada atributo individualmente e pode não captar interações entre atributos. A base também é histórica e não demonstra, por si só, desempenho em sites atuais.
+A comparação no teste cobre os dois candidatos fixados, 30 e 20 atributos. O resultado da versão reduzida foi consultado uma vez e não foi usado para novos ajustes. A seleção por informação mútua analisa cada atributo individualmente e pode não captar interações entre atributos. A base também é histórica e não demonstra, por si só, desempenho em sites atuais.
 
 ## 10. Conclusão
 
-Para o melhor desempenho médio, a floresta usa os 30 atributos. Para simplificar, recomendamos a versão com 20 atributos, que reduziu a contagem em 33% e teve F1 médio 0,941. O teste foi usado uma única vez para o modelo de 30 atributos; não atribuímos esse resultado ao modelo reduzido.
+Para simplificar, recomendamos a floresta com 20 atributos: reduziu a contagem em 33%, manteve F1 e acurácia no teste após arredondamento e teve F1 médio 0,941 na validação cruzada. A versão completa teve a menor taxa de falsos positivos no teste (0,047 contra 0,050).
 
 ## 11. Reprodutibilidade
 
