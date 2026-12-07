@@ -114,7 +114,7 @@ Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino
 | ROC AUC | 0,992 | 0,001 |
 | Acurácia | 0,953 | 0,004 |
 
-A configuração padrão (100 árvores, sem limite de profundidade e sem balanceamento) teve recall 0,940, taxa de falsos positivos 0,040 e F1 0,945. A busca trouxe uma melhora pequena nessas métricas. As maiores importâncias foram de `SSLfinal_State` (0,325) e `URL_of_Anchor` (0,227). Entre os quatro modelos avaliados com os 30 atributos, a floresta apresenta o melhor F1 médio na validação cruzada. A comparação de subconjuntos e a avaliação no teste ainda estão pendentes.
+A configuração padrão (100 árvores, sem limite de profundidade e sem balanceamento) teve recall 0,940, taxa de falsos positivos 0,040 e F1 0,945. A busca trouxe uma melhora pequena nessas métricas. As maiores importâncias foram de `SSLfinal_State` (0,325) e `URL_of_Anchor` (0,227). Entre os quatro modelos avaliados com os 30 atributos, a floresta apresenta o melhor F1 médio na validação cruzada. A análise dos subconjuntos está na seção 8.6, e a comparação dos candidatos no teste, na seção 8.7.
 
 ### 8.4 Modelo de escolha livre (SVM com kernel RBF)
 
