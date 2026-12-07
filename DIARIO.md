@@ -62,3 +62,10 @@
 - **O que deu errado:** a primeira tentativa de instalar `scikit-learn` no ambiente isolado falhou por falta de acesso à rede. Com autorização para baixar dependências, instalamos a versão já fixada no projeto em `/tmp` e executamos o notebook. O conjunto de teste não foi usado.
 - **O que decidimos:** registrar `C=10`, `gamma=scale` e `class_weight=None` como melhor configuração por F1. Mantivemos o modelo nos 30 atributos; a comparação de subconjuntos e a avaliação final continuam pendentes.
 - **Por que:** o SVM com kernel RBF atende ao modelo de escolha livre e acrescenta uma comparação não linear. A busca melhorou o recall e o F1 sem alterar a taxa média de falsos positivos em relação à configuração padrão.
+
+## 2026-12-06 22:27 (America/Sao_Paulo) — Avaliação final no teste
+
+- **O que tentamos:** ajustamos no treino a floresta aleatória selecionada pela validação cruzada e avaliamos o teste uma única vez. O resultado foi F1 0,946, recall 0,953 e taxa de falsos positivos 0,047.
+- **O que deu errado:** nada falhou. O teste manteve 2.214 observações e não compartilha padrões de atributos com o treino.
+- **O que decidimos:** registrar as métricas e a matriz de confusão em `04_avaliacao_final.ipynb` e `RELATORIO.md`. O teste não será reutilizado.
+- **Por que:** a floresta teve o melhor F1 médio na validação cruzada; a avaliação no teste estima seu desempenho em dados reservados sem participar da seleção do modelo.

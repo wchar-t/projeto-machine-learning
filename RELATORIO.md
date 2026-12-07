@@ -130,7 +130,25 @@ Validação cruzada agrupada com cinco folds, usando o conjunto de treino (8.841
 
 A configuração padrão teve recall 0,924, taxa de falsos positivos 0,046 e F1 0,933. A busca aumentou recall e F1, mantendo a mesma taxa média de falsos positivos. O SVM fica abaixo da floresta aleatória em F1 (0,941 contra 0,947) nesta validação. O conjunto de teste não foi usado.
 
-<!-- Inserir a avaliação única no teste após a comparação dos modelos e atributos. -->
+### 8.5 Avaliação final no teste
+
+Selecionamos a floresta aleatória pelo melhor F1 médio na validação cruzada. Ajustamos os parâmetros escolhidos no treino completo e avaliamos o teste uma única vez, com 2.214 observações e os 30 atributos.
+
+| Métrica | Resultado no teste |
+|---|---:|
+| Recall (phishing) | 0,953 |
+| Taxa de falsos positivos | 0,047 |
+| Precisão (phishing) | 0,940 |
+| F1 (phishing) | 0,946 |
+| ROC AUC | 0,993 |
+| Acurácia | 0,953 |
+
+| | Previsto legítimo | Previsto phishing |
+|---|---:|---:|
+| Real legítimo | 1.193 | 59 |
+| Real phishing | 45 | 917 |
+
+O teste não foi usado para escolher o modelo ou ajustar parâmetros. Esta é sua única avaliação; não será reutilizado.
 
 ## 9. Discussão e limitações
 
