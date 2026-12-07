@@ -52,10 +52,10 @@ jupyter lab
 
 ## Organização
 
-- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem. As Etapas 1 e 2 estão em `01_exploracao.ipynb` e `02_preparacao.ipynb`; a Etapa 3 segue com o modelo linear em `03_1_modelo_linear.ipynb`, a árvore de decisão em `03_2_modelo_arvore.ipynb` e a floresta aleatória em `03_3_modelo_conjunto.ipynb`.
+- `notebooks/`: exploração, preparação, modelagem e avaliação, em ordem. As Etapas 1 e 2 estão em `01_exploracao.ipynb` e `02_preparacao.ipynb`; a Etapa 3 compara regressão logística (`03_1_modelo_linear.ipynb`), árvore de decisão (`03_2_modelo_arvore.ipynb`), floresta aleatória (`03_3_modelo_conjunto.ipynb`) e SVM com kernel RBF (`03_4_modelo_svm.ipynb`).
 - `data/raw/`: dados originais locais.
 - `data/processed/`: dados preparados localmente.
-- `RELATORIO.md`: análise completa e resultados finais.
+- `RELATORIO.md`: decisões, procedimentos e resultados da análise.
 - `DIARIO.md`: registro datado de cada sessão de trabalho.
 
 ## Plano de análise

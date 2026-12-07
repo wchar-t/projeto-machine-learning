@@ -64,9 +64,9 @@ O escalonamento será específico por modelo: StandardScaler dentro de pipelines
 | Linear | Regressão logística | `C` em {0,01; 0,1; 1; 10}; `class_weight` em {None, balanced}; StandardScaler no Pipeline; seleção pelo F1 da classe phishing |
 | Árvore de decisão | Árvore de decisão (`DecisionTreeClassifier`) | `max_depth` em {3, 5, 7, 10, None}; `min_samples_leaf` em {1, 5, 10}; `class_weight` em {None, balanced}; sem escalonamento; seleção pelo F1 da classe phishing |
 | Conjunto (floresta ou boosting) | Floresta aleatória (`RandomForestClassifier`) | `n_estimators` em {100, 200}; `max_depth` em {None, 10}; `class_weight` em {None, balanced}; sem escalonamento; seleção pelo F1 da classe phishing |
-| Escolha livre | A definir | A definir |
+| Escolha livre | SVM com kernel RBF (`SVC`) | `C` em {0,1; 1; 10}; `gamma` em {`scale`; 0,01}; `class_weight` em {None, balanced}; StandardScaler no Pipeline; seleção pelo F1 da classe phishing |
 
-A busca dos modelos linear, árvore e floresta está registrada em `03_1_modelo_linear.ipynb`, `03_2_modelo_arvore.ipynb` e `03_3_modelo_conjunto.ipynb`. Nos três casos, o critério foi o F1 da classe phishing, com recall e taxa de falsos positivos acompanhados. A busca do modelo de escolha livre será registrada na próxima etapa.
+A busca dos modelos linear, árvore, floresta e SVM está registrada nos notebooks `03_1_modelo_linear.ipynb` a `03_4_modelo_svm.ipynb`. O critério é o F1 da classe phishing, acompanhado de recall e taxa de falsos positivos.
 
 ## 8. Resultados
 
@@ -113,9 +113,24 @@ Validação cruzada agrupada com cinco folds, usando apenas o conjunto de treino
 | ROC AUC | 0,992 | 0,001 |
 | Acurácia | 0,953 | 0,004 |
 
-A configuração padrão (100 árvores, sem limite de profundidade e sem balanceamento) teve recall 0,940, taxa de falsos positivos 0,040 e F1 0,945. A busca trouxe uma melhora pequena nessas métricas. As maiores importâncias foram de `SSLfinal_State` (0,325) e `URL_of_Anchor` (0,227). A floresta apresenta os melhores resultados de validação cruzada entre os três modelos até agora, mas a comparação ainda usa os 30 atributos e não inclui o modelo de escolha livre. O conjunto de teste não foi usado.
+A configuração padrão (100 árvores, sem limite de profundidade e sem balanceamento) teve recall 0,940, taxa de falsos positivos 0,040 e F1 0,945. A busca trouxe uma melhora pequena nessas métricas. As maiores importâncias foram de `SSLfinal_State` (0,325) e `URL_of_Anchor` (0,227). Entre os quatro modelos avaliados com os 30 atributos, a floresta apresenta o melhor F1 médio na validação cruzada. A comparação de subconjuntos e a avaliação no teste ainda estão pendentes.
 
-<!-- Inserir, ao final, a avaliação única no teste e os resultados dos demais modelos. -->
+### 8.4 Modelo de escolha livre (SVM com kernel RBF)
+
+Validação cruzada agrupada com cinco folds, usando o conjunto de treino (8.841 observações) e os 30 atributos. A busca variou `C` em {0,1; 1; 10}, `gamma` em {`scale`; 0,01} e `class_weight` em {None, balanced}. O melhor ajuste pelo F1 foi `C=10`, `gamma=scale` e `class_weight=None`.
+
+| Métrica | Média | Desvio-padrão |
+|---|---|---|
+| Recall (phishing) | 0,939 | 0,010 |
+| Taxa de falsos positivos | 0,046 | 0,017 |
+| Precisão (phishing) | 0,944 | 0,019 |
+| F1 (phishing) | 0,941 | 0,008 |
+| ROC AUC | 0,985 | 0,004 |
+| Acurácia | 0,948 | 0,009 |
+
+A configuração padrão teve recall 0,924, taxa de falsos positivos 0,046 e F1 0,933. A busca aumentou recall e F1, mantendo a mesma taxa média de falsos positivos. O SVM fica abaixo da floresta aleatória em F1 (0,941 contra 0,947) nesta validação. O conjunto de teste não foi usado.
+
+<!-- Inserir a avaliação única no teste após a comparação dos modelos e atributos. -->
 
 ## 9. Discussão e limitações
 
@@ -123,7 +138,7 @@ A configuração padrão (100 árvores, sem limite de profundidade e sem balance
 
 ## 11. Reprodutibilidade
 
-- `scikit-learn==1.7.2` está fixado em `requirements.txt` e foi usado nos três notebooks de modelo concluídos.
+- `scikit-learn==1.7.2` está fixado em `requirements.txt` e foi usado nos quatro notebooks de modelo concluídos.
 
 ## Referências
 

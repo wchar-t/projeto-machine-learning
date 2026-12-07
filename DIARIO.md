@@ -55,3 +55,10 @@
 - **O que deu errado:** nada falhou; a busca levou alguns minutos porque treinou várias florestas nos folds. O conjunto de teste permaneceu reservado.
 - **O que decidimos:** manter a melhor configuração por F1 (`n_estimators=200`, `max_depth=None`, `class_weight=balanced`) como referência do método de conjunto. O melhor F1 médio foi 0,947, com recall 0,941 e taxa de falsos positivos 0,038.
 - **Por que:** a floresta é o método de conjunto exigido pelo trabalho e permite comparar várias árvores com os modelos linear e de árvore já avaliados. A comparação final ainda depende do modelo de escolha livre e da análise com menos atributos.
+
+## 2026-12-06 21:22 (America/Sao_Paulo) — Etapa 3.4: SVM com kernel RBF
+
+- **O que tentamos:** avaliamos um SVM com escalonamento em Pipeline, validação cruzada agrupada de cinco folds e uma busca pequena de `C`, `gamma` e balanceamento. A configuração padrão obteve F1 0,933; a melhor busca obteve F1 0,941, recall 0,939 e taxa de falsos positivos 0,046.
+- **O que deu errado:** a primeira tentativa de instalar `scikit-learn` no ambiente isolado falhou por falta de acesso à rede. Com autorização para baixar dependências, instalamos a versão já fixada no projeto em `/tmp` e executamos o notebook. O conjunto de teste não foi usado.
+- **O que decidimos:** registrar `C=10`, `gamma=scale` e `class_weight=None` como melhor configuração por F1. Mantivemos o modelo nos 30 atributos; a comparação de subconjuntos e a avaliação final continuam pendentes.
+- **Por que:** o SVM com kernel RBF atende ao modelo de escolha livre e acrescenta uma comparação não linear. A busca melhorou o recall e o F1 sem alterar a taxa média de falsos positivos em relação à configuração padrão.
