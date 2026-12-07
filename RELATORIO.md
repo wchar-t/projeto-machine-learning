@@ -1,10 +1,8 @@
 # Relatório — Projeto de Machine Learning G2
 
-> Documento inicial. Preencher com os procedimentos, justificativas e resultados obtidos; não registrar conclusões antes da análise.
-
 ## 1. Resumo
 
-<!-- Problema, abordagem e principais resultados. -->
+Comparamos quatro classificadores para detectar phishing na base da UCI, usando validação cruzada agrupada. A floresta aleatória com 30 atributos obteve o maior F1 médio (0,947). Para reduzir atributos, recomendamos um subconjunto de 20: F1 0,941 e 33% menos atributos. A avaliação única no teste foi feita na floresta com 30 atributos (F1 0,946); o subconjunto de 20 foi avaliado apenas por validação cruzada.
 
 ## 2. Problema e pergunta preditiva
 
@@ -12,7 +10,7 @@
 
 **Tarefa preditiva:** classificação binária por observação. A unidade é um registro de site descrito por atributos já extraídos; a previsão usa os 30 atributos do conjunto e tem como alvo a coluna Result. No arquivo principal, Result = -1 significa phishing e Result = 1 significa site legítimo.
 
-O estudo comparará o conjunto completo de atributos com subconjuntos reduzidos e observará o efeito sobre a detecção de phishing, os falsos positivos e a quantidade de atributos mantidos.
+O estudo compara o conjunto completo com subconjuntos reduzidos e observa seu efeito na detecção de phishing, nos falsos positivos e na quantidade de atributos.
 
 ## 3. Conjunto de dados
 
@@ -48,12 +46,15 @@ Há 5.206 repetições adicionais de linhas completas: 5.849 linhas distintas en
 
 Não houve valores ausentes, portanto não aplicamos imputação. Mantemos os 30 atributos na codificação original -1, 0 e 1; o valor 0 é válido. O alvo é recodificado para y = 1 (phishing) e y = 0 (legítimo), deixando explícita a classe positiva.
 
-O escalonamento será específico por modelo: StandardScaler dentro de pipelines para o modelo linear e outros modelos sensíveis à escala, ajustado somente dentro de cada fold de treino. Árvore de decisão e floresta usarão os valores originais. A seleção de atributos também será feita dentro do fluxo de validação. A quantidade de atributos será tratada como medida de simplificação, não como medida direta de custo de coleta.
+O escalonamento é específico por modelo: StandardScaler dentro de pipelines para o modelo linear e o SVM, ajustado somente dentro de cada fold de treino. Árvore de decisão e floresta usam os valores originais. A seleção de atributos é feita dentro do fluxo de validação. A quantidade de atributos é tratada como medida de simplificação, não como medida direta de custo de coleta.
+
+Para comparar subconjuntos, usamos `SelectKBest` com informação mútua, ajustado dentro do Pipeline, e avaliamos 5, 10, 15, 20 e 30 atributos.
 
 ## 6. Metodologia de avaliação
 
 - Estratégia de divisão treino/validação/teste: primeiro fold de StratifiedGroupKFold com cinco divisões, embaralhamento e random_state=42; 8.841 registros ficam no treino e 2.214 no teste reservado. Os grupos são as combinações idênticas dos 30 atributos.
 - Validação cruzada: cinco folds de StratifiedGroupKFold somente no treino, mantendo cada combinação de atributos dentro de um único fold.
+- Seleção de atributos: informação mútua dentro de cada fold; a busca compara 5, 10, 15, 20 e 30 atributos.
 - Métricas e justificativa: priorizar recall para a classe phishing e acompanhar a taxa de falsos positivos em sites legítimos; usar precisão e F1 como métricas complementares.
 - Controle para usar o conjunto de teste uma única vez: não usar o teste para selecionar atributos, ajustar hiperparâmetros ou escolher modelos; avaliá-lo apenas na etapa final.
 
@@ -130,7 +131,7 @@ Validação cruzada agrupada com cinco folds, usando o conjunto de treino (8.841
 
 A configuração padrão teve recall 0,924, taxa de falsos positivos 0,046 e F1 0,933. A busca aumentou recall e F1, mantendo a mesma taxa média de falsos positivos. O SVM fica abaixo da floresta aleatória em F1 (0,941 contra 0,947) nesta validação. O conjunto de teste não foi usado.
 
-### 8.5 Avaliação final no teste
+### 8.5 Avaliação única no teste — floresta com 30 atributos
 
 Selecionamos a floresta aleatória pelo melhor F1 médio na validação cruzada. Ajustamos os parâmetros escolhidos no treino completo e avaliamos o teste uma única vez, com 2.214 observações e os 30 atributos.
 
@@ -150,9 +151,31 @@ Selecionamos a floresta aleatória pelo melhor F1 médio na validação cruzada.
 
 O teste não foi usado para escolher o modelo ou ajustar parâmetros. Esta é sua única avaliação; não será reutilizado.
 
+### 8.6 Comparação de subconjuntos — análise complementar
+
+Como análise complementar, comparamos os tamanhos de subconjunto usando a floresta aleatória selecionada anteriormente. A seleção por informação mútua foi ajustada dentro de cada fold de validação cruzada agrupada; o teste não foi usado.
+
+| Atributos | Recall | Falsos positivos | Precisão | F1 | Desvio-padrão F1 | ROC AUC | Acurácia |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 0,940 | 0,075 | 0,910 | 0,924 | 0,007 | 0,979 | 0,932 |
+| 10 | 0,935 | 0,071 | 0,916 | 0,925 | 0,010 | 0,982 | 0,933 |
+| 15 | 0,937 | 0,055 | 0,934 | 0,935 | 0,002 | 0,986 | 0,942 |
+| 20 | 0,937 | 0,045 | 0,944 | 0,941 | 0,002 | 0,990 | 0,947 |
+| 30 | 0,941 | 0,038 | 0,953 | 0,947 | 0,005 | 0,992 | 0,953 |
+
+O maior F1 ocorreu com os 30 atributos. Recomendamos 20 como compromisso: reduz o conjunto em 33%, com F1 0,941, recall 0,937 e taxa de falsos positivos 0,045. Os 20 atributos selecionados no treino completo são `having_IP_Address`, `URL_Length`, `Shortining_Service`, `having_At_Symbol`, `Prefix_Suffix`, `having_Sub_Domain`, `SSLfinal_State`, `Domain_registeration_length`, `Request_URL`, `URL_of_Anchor`, `Links_in_tags`, `SFH`, `Abnormal_URL`, `age_of_domain`, `DNSRecord`, `web_traffic`, `Page_Rank`, `Google_Index`, `Links_pointing_to_page` e `Statistical_report`.
+
+O resultado no teste da seção 8.5 corresponde ao modelo com 30 atributos. O subconjunto de 20 foi avaliado somente por validação cruzada, pois o teste já foi usado uma vez.
+
 ## 9. Discussão e limitações
 
+A floresta com 30 atributos teve o melhor F1 médio. O subconjunto de 20 manteve métricas próximas e removeu um terço das variáveis; os subconjuntos de 5 e 10 aumentaram mais a taxa de falsos positivos. O número de atributos é apenas uma medida de simplificação, pois a base não informa o custo de coletá-los.
+
+A avaliação final no teste foi feita para a floresta com 30 atributos. O desempenho do subconjunto recomendado de 20 é uma estimativa de validação cruzada e não tem uma avaliação independente no teste. A seleção por informação mútua analisa cada atributo individualmente e pode não captar interações entre atributos. A base também é histórica e não demonstra, por si só, desempenho em sites atuais.
+
 ## 10. Conclusão
+
+Para o melhor desempenho médio, a floresta usa os 30 atributos. Para simplificar, recomendamos a versão com 20 atributos, que reduziu a contagem em 33% e teve F1 médio 0,941. O teste foi usado uma única vez para o modelo de 30 atributos; não atribuímos esse resultado ao modelo reduzido.
 
 ## 11. Reprodutibilidade
 

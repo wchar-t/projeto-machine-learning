@@ -69,3 +69,10 @@
 - **O que deu errado:** nada falhou. O teste manteve 2.214 observações e não compartilha padrões de atributos com o treino.
 - **O que decidimos:** registrar as métricas e a matriz de confusão em `04_avaliacao_final.ipynb` e `RELATORIO.md`. O teste não será reutilizado.
 - **Por que:** a floresta teve o melhor F1 médio na validação cruzada; a avaliação no teste estima seu desempenho em dados reservados sem participar da seleção do modelo.
+
+## 2026-12-06 22:42 (America/Sao_Paulo) — Comparação de subconjuntos de atributos
+
+- **O que tentamos:** comparamos 5, 10, 15, 20 e 30 atributos usando informação mútua dentro de cada fold e a floresta selecionada. A validação cruzada agrupada manteve os padrões repetidos no mesmo fold.
+- **O que deu errado:** nada falhou. O maior F1 ficou com os 30 atributos; o subconjunto de 20 teve F1 0,941 e taxa de falsos positivos 0,045.
+- **O que decidimos:** recomendar 20 atributos como compromisso: 33% menos atributos, com pequena redução no recall e F1. Registramos os nomes selecionados e os resultados em `05_otimizacao_atributos.ipynb` e `RELATORIO.md`. O teste permaneceu fechado nesta etapa.
+- **Por que:** o projeto busca simplificar o conjunto sem perder muito desempenho. A validação cruzada mostrou que 20 atributos preservam métricas próximas às dos 30; os subconjuntos menores aumentaram mais os falsos positivos.
